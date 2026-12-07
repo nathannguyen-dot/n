@@ -1,52 +1,47 @@
 # YouTube Video Playback Proxy
-This project provides a simple proxy server to facilitate YouTube video playback in applications that may have restrictions or limitations on direct access to YouTube content. By routing requests through this proxy, your users can enjoy uninterrupted video streaming.
 
-I wrote this because I needed to enable YouTube embed playback on iOS, and apparently Apple or Google broke the embedding process. Adding the Referrer and Origin headers did not fix the issue, but routing the requests through this proxy worked.
+A small ASP.NET Core app that displays a YouTube video in a full-screen embedded player. It can be run locally or deployed as a Docker container. This is an embed wrapper, not a video downloader or a way to bypass YouTube restrictions.
 
-Based on discussions in the following Stackoverflow post:
+## Run from a terminal
 
-https://stackoverflow.com/questions/79802987/youtube-error-153-video-player-configuration-error-when-embedding-youtube-video
+### With Docker
 
-And to address the following Google API issue:
+From the repository root:
 
-https://issuetracker.google.com/issues/457483150
-
-# Features
-- Simple setup and configuration - just edit the Index.cshtml and _Layout.cshtml to your liking.
-- Output caching.
-- Simple and lightweight design.
-
-# Requirements
-- .NET 10
-- ASP.NET Core
-
-Why .NET? Because I knew what I wanted to write and I knew how to write it quickly in .NET. Feel free to port it to your favorite language/framework.
-
-# License
-Apache License 2.0. See license file for details. You use this software at your own risk. No warranties, etc.
-
-# Usage
-Pass the YouTube video ID as a query parameter to the proxy server. For example:
-```
-http://your-proxy-server.com/?v=YOUR_VIDEO_ID
+```sh
+docker build -t youtube-proxy .
+docker run --detach --name youtube-proxy --restart unless-stopped \
+  --publish 8080:8080 youtube-proxy
 ```
 
-Replace `YOUR_VIDEO_ID` with the actual ID of the YouTube video you want to play.
+Open `http://localhost:8080/?v=dQw4w9WgXcQ` and replace the example with the 11-character ID from the YouTube video URL. For example, the ID is `dQw4w9WgXcQ` in `https://www.youtube.com/watch?v=dQw4w9WgXcQ`.
 
-That's it! Your application should now be able to play YouTube videos through the proxy server without any issues. If it no longer works, please check for updates to this project or consider alternative solutions. 
+To stop and remove the container:
 
-# Contact
-If you have any questions or need further assistance, feel free to reach out or open an issue on the project's GitHub repository.
+```sh
+docker rm --force youtube-proxy
+```
 
-My LinkedIn: https://www.linkedin.com/in/aurirahimzadeh/
+### With the .NET SDK
 
-# Contributing
-Contributions are welcome! If you find a bug or have a feature request, please open an issue or submit a pull request on GitHub.
+Install the .NET 10 SDK, then run from the project directory:
 
-# Acknowledgments
-Thanks to the developers and community members who discussed this issue on Stackoverflow and the Google Issue Tracker, helping to shed light on the problem and potential solutions.
+```sh
+cd YouTubeVideoPlaybackProxy
+dotnet run --urls http://0.0.0.0:8080
+```
 
-# Disclaimer
-This project is provided "as is" without any warranties or guarantees. Use it at your own risk. The author is not responsible for any issues that may arise from using this proxy server.
+Then open `http://localhost:8080/?v=dQw4w9WgXcQ`.
 
-**This was a quick fix for a specific problem and may not be a permanent solution.**
+## Deploy on a server
+
+Run the Docker commands on a server with Docker installed, and allow inbound traffic to port 8080. For a public-facing deployment, put the app behind a TLS-enabled reverse proxy and use HTTPS. YouTube playback is subject to YouTube availability, account settings, regional restrictions, and its terms.
+
+## Requirements
+
+- Docker, or
+- .NET 10 SDK and ASP.NET Core
+
+## License
+
+Apache License 2.0. See [LICENSE.txt](LICENSE.txt). Provided as-is, without warranties; use at your own risk.

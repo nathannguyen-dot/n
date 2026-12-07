@@ -1,17 +1,18 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "YouTube Video Player";
+    var videoId = (string?)ViewData["VideoId"];
 }
-@if (string.IsNullOrWhiteSpace((string)ViewData["VideoId"]) || ((string)ViewData["VideoId"]).Length > 20)
+@if (string.IsNullOrEmpty(videoId))
 {
-    <p>Not found. Did you pass a video ID?</p>
+    <p>Invalid or missing YouTube video ID. Pass an 11-character video ID with the <code>?v=</code> query parameter.</p>
 }
 else
 {
     <div class="video-container">
         <iframe
-            src="https://www.youtube.com/embed/@ViewData["VideoId"];controls=0"
+            src="https://www.youtube.com/embed/@videoId?controls=0"
             allowfullscreen="allowfullscreen"
             frameborder="0"
             title="YouTube video player"

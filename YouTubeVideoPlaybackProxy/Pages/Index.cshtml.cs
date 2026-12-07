@@ -9,7 +9,10 @@ namespace YouTubeVideoPlaybackProxy.Pages
         public void OnGet()
         {
             var videoId = Request.Query["v"].FirstOrDefault() ?? "";
-            ViewData["VideoId"] = videoId;
+            var isValidVideoId = videoId.Length == 11 &&
+                videoId.All(character => char.IsAsciiLetterOrDigit(character) || character is '-' or '_');
+
+            ViewData["VideoId"] = isValidVideoId ? videoId : "";
         }
     }
 }
